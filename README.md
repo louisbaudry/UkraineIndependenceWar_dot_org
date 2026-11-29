@@ -64,7 +64,11 @@ tested against a real database and real storage. But:
   `ua-nsdc-sanctions` was blocked by a Cloudflare challenge for every
   automated session. The founder cleared it by hand in a browser on
   2026-09-22/23, and it is now three verified candidates (legal entities,
-  individuals, vessels), none of them registered yet
+  individuals, vessels), none of them registered yet. They are collected by
+  file import (DR-0118): a person downloads each export and imports it. The
+  founder approved registering legal entities, monthly, on 2026-11-29
+  ([DR-0119](docs/decision-records/DR-0119-ua-nsdc-legal-entities-registration.md));
+  it is executed on the archive server, not by that record
   ([#46](https://github.com/louisbaudry/UkraineIndependenceWar_dot_org/issues/46),
   [`docs/sources/verification-ua-nsdc-sanctions.md`](docs/sources/verification-ua-nsdc-sanctions.md)).
   Registering is the act that authorises collection (OPS-001).

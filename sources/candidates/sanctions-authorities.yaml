@@ -477,14 +477,14 @@ sources:
   # verified locator to one sub-list within a single key; this candidate
   # goes further and gives each class its own key because the difference
   # here is a policy constraint (personal data), not just verification
-  # status. NONE of the three below is verified enough to register:
-  # exact run_locators are confirmed for Legal entities CSV only (§2c);
-  # Individuals and Vessels CSV/XLSX URLs are unconfirmed (predicted by
-  # the same URL pattern, not read from DevTools) and the "Description of
-  # the file structure" page sections (§2b) have not been read. All three
-  # exports' row counts, however, are confirmed complete and matching the
-  # register's own stated totals (§2d, §2e) — this is real evidence, not a
-  # locator claim from documentation.
+  # status. All three CSV export URLs were confirmed in DevTools by
+  # 2026-09-23 (each candidate's verification_note); the XLSX URLs and the
+  # register's "Description of the file structure" sections (§2b) were not.
+  # All three exports' row counts are confirmed complete and matching the
+  # register's own stated totals (§2d, §2e) — real evidence, not a locator
+  # claim from documentation. No automated session can fetch them, so they
+  # are collected by DR-0118's file import (`collector/file_import.py`): a
+  # person downloads each export in a browser and imports the file.
 
   - key: ua-nsdc-sanctions-legal-entities
     class: UA-state-investigations
@@ -550,6 +550,10 @@ sources:
       assumed. Conservative default until checked.
     grade_source_reliability: B
     grade_item_credibility: "2"
+    # collection_cadence overrides the class's weekly: every capture is a
+    # person's browser download and file import (DR-0118), and the founder
+    # ruled monthly on 2026-11-29 (DR-0119).
+    collection_cadence: monthly
     # All other policy fields inherited from UA-state-investigations class.
     # LANGUAGE: Ukrainian only. Registering this commits the project to
     # Ukrainian reading capacity at Gate 2. DR-0081 seeds no translations.
