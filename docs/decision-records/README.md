@@ -40,6 +40,17 @@ rule at a time: the base-ref test disabled (3 failures), the base ignored so
 every numbered file is flagged (failures on the prose-citation and
 renamed-back cases), and the exit status forced to 0 (2 failures).
 
+**The merge-time commit passes it** (issue #205). Once CI ran the check on
+every pull request (issue #201), the commit that assigns the number at merge
+went red too, since it sits on the branch before it reaches `main`. A
+numbered file absent from `main` is now accepted when its number is the next
+free one after `main`'s highest (several new records: consecutive, no gap)
+**and** the branch's register has its row. A number taken while drafting
+still fails: it has no row yet, or another merge has since taken it. The
+suite has 12 checks; the six added were shown to fail with the old checker
+(4 failures), with the row test removed (1) and with the sequence test
+removed (2).
+
 **No Decision Record names this mechanism, by the founder's ruling of
 2026-10-01** (option A of three: no record; B was to supersede DR-0102, C to
 amend its provenance note). The check only enforces what DR-0095 and DR-0102
