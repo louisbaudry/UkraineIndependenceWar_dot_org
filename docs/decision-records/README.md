@@ -47,9 +47,11 @@ numbered file absent from `main` is now accepted when its number is the next
 free one after `main`'s highest (several new records: consecutive, no gap)
 **and** the branch's register has its row. A number taken while drafting
 still fails: it has no row yet, or another merge has since taken it. The
-suite has 12 checks; the six added were shown to fail with the old checker
-(4 failures), with the row test removed (1) and with the sequence test
-removed (2).
+suite has 13 checks; the seven added were shown to fail with the old checker
+(5 failures), with the row test removed (1) and with the sequence test
+removed (2). An unreadable base ref is an error (exit 2), never read as an
+empty base that would let every number pass; that check fails (1) with the
+read test removed.
 
 **No Decision Record names this mechanism, by the founder's ruling of
 2026-10-01** (option A of three: no record; B was to supersede DR-0102, C to

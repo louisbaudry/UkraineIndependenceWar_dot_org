@@ -23,7 +23,8 @@ or another merge took that number meanwhile, so it is no longer the next one.
 Scope: DR filenames only. CDR-P3-nn numbers live inside working papers, not in
 filenames, and are not checked here.
 
-Exit status is non-zero when any such file is found.
+Exit status is 1 when any such file is found, 2 when the base cannot be
+fetched or read.
 
 Usage: python3 docs/decision-records/check_numbering.py [--base REF] [--no-fetch]
 """
@@ -43,6 +44,10 @@ def git(*args, cwd=None, check=True):
                           capture_output=True, text=True)
 
 
+class BaseUnreadable(Exception):
+    """The base ref, or its decision-records directory, could not be read."""
+
+
 def _number(path):
     """The DR number in a filename, or None if it is not a numbered DR."""
     m = DR_NAME.search(path)
@@ -57,11 +62,18 @@ def unmerged_numbered(repo, base="origin/main"):
     from the highest number on `base`, and each has a row in the branch's
     register. Parameters: `repo`, a path inside the working tree; `base`, the
     ref the branch merges into. Returns a sorted list (empty when clean).
-    Raises `subprocess.CalledProcessError` if `repo` is not a git work tree.
+    Raises `BaseUnreadable` if `base` has no readable decision-records tree,
+    and `subprocess.CalledProcessError` if `repo` is not a git work tree.
     """
     root = Path(git("rev-parse", "--show-toplevel", cwd=repo).stdout.strip())
-    listed = git("ls-tree", "--name-only", f"{base}:docs/decision-records",
-                 cwd=root, check=False).stdout.split()
+    tree = git("ls-tree", "--name-only", f"{base}:docs/decision-records",
+               cwd=root, check=False)
+    if tree.returncode != 0:
+        # An unreadable base must not read as an empty one: that would let
+        # every numbered file pass as "the next free number".
+        raise BaseUnreadable(f"cannot read {base}:docs/decision-records: "
+                             f"{tree.stderr.strip()}")
+    listed = tree.stdout.split()
     base_max = max((n for n in map(_number, listed) if n is not None), default=0)
     register = root / "docs" / "decision-records" / "README.md"
     rows = register.read_text(encoding="utf-8") if register.exists() else ""
@@ -93,7 +105,11 @@ def main(argv=None):
         if r.returncode != 0:
             print(f"ERROR: could not fetch {args.base}: {r.stderr.strip()}", file=sys.stderr)
             return 2
-    bad = unmerged_numbered(".", args.base)
+    try:
+        bad = unmerged_numbered(".", args.base)
+    except BaseUnreadable as e:
+        print(f"ERROR: {e}", file=sys.stderr)
+        return 2
     for f in bad:
         print(f"UNMERGED NUMBERED DR: {f} -- rename to DR-pending-<slug>.md; "
               "the number is assigned at merge (DR-0095, DR-0102), as the next "

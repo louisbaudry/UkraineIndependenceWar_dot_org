@@ -89,5 +89,10 @@ with tempfile.TemporaryDirectory() as t:
     check("#205", "a number another merge took meanwhile is flagged",
           cn.unmerged_numbered(work) == ["docs/decision-records/DR-0002-topic.md"])
 
+    rc = subprocess.run([sys.executable, str(script), "--no-fetch", "--base",
+                         "refs/heads/no-such-base"], cwd=work,
+                        capture_output=True).returncode
+    check("#205", "an unreadable base is an error (exit 2), not an empty base", rc == 2)
+
 print("FAILED" if fails else "ALL PASSED")
 sys.exit(1 if fails else 0)
