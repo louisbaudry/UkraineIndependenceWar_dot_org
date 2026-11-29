@@ -60,5 +60,39 @@ with tempfile.TemporaryDirectory() as t:
                         capture_output=True).returncode
     check("DR-0102", "CLI exits 0 once drafted correctly", rc == 0)
 
+    # Issue #205: the merge-time numbering commit itself must pass.
+    reg = wdr / "README.md"
+    def row(n):
+        return f"| [DR-{n:04d}](DR-{n:04d}-topic.md) | t | t | Approved | 2026-11-29 |\n"
+    (wdr / "DR-pending-topic.md").rename(wdr / "DR-0002-topic.md")
+    check("#205", "next free number without a register row is flagged",
+          cn.unmerged_numbered(work) == ["docs/decision-records/DR-0002-topic.md"])
+    reg.write_text(row(2))
+    check("#205", "next free number with its register row is accepted",
+          cn.unmerged_numbered(work) == [])
+    rc = subprocess.run([sys.executable, str(script)], cwd=work,
+                        capture_output=True).returncode
+    check("#205", "CLI exits 0 on merge-time numbering", rc == 0)
+    (wdr / "DR-0003-other.md").write_text("# DR-0003\n")
+    reg.write_text(row(2) + row(3))
+    check("#205", "two consecutive merge-time numbers are both accepted",
+          cn.unmerged_numbered(work) == [])
+    (wdr / "DR-0003-other.md").rename(wdr / "DR-0004-other.md")
+    reg.write_text(row(2) + row(4))
+    check("#205", "a gap after the base's highest number is flagged",
+          cn.unmerged_numbered(work) == ["docs/decision-records/DR-0004-other.md"])
+    (wdr / "DR-0004-other.md").unlink()
+    (dr / "DR-0002-taken.md").write_text("# DR-0002\n")
+    sh("git", "add", "-A", cwd=origin)
+    sh("git", "commit", "-qm", "another branch took DR-0002", cwd=origin)
+    sh("git", "fetch", "-q", "origin", cwd=work)
+    check("#205", "a number another merge took meanwhile is flagged",
+          cn.unmerged_numbered(work) == ["docs/decision-records/DR-0002-topic.md"])
+
+    rc = subprocess.run([sys.executable, str(script), "--no-fetch", "--base",
+                         "refs/heads/no-such-base"], cwd=work,
+                        capture_output=True).returncode
+    check("#205", "an unreadable base is an error (exit 2), not an empty base", rc == 2)
+
 print("FAILED" if fails else "ALL PASSED")
 sys.exit(1 if fails else 0)
