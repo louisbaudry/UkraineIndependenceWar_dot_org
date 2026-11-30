@@ -69,7 +69,7 @@ and POL-0001's structuring limits are straightforward to honour.
 | `seco-sanctions` | SECO sanctions list | CH | weekly | A1 |
 | `ua-nsdc-sanctions-legal-entities` | NSDC State Register of Sanctions — legal entities | UA | monthly (by file import, DR-0118; DR-0119) | B2 |
 | `ua-nsdc-sanctions-individuals` | NSDC State Register of Sanctions — individuals | UA | weekly | B2 |
-| `ua-nsdc-sanctions-vessels` | NSDC State Register of Sanctions — vessels | UA | weekly | B2 |
+| `ua-nsdc-sanctions-vessels` | NSDC State Register of Sanctions — vessels | UA | monthly (by file import, DR-0118; DR-0120) | B2 |
 
 Grades are **triage only** — they set scrutiny depth and review priority and
 are architecturally barred from touching any proposition's truth, likelihood

@@ -667,6 +667,10 @@ sources:
       assumed. Conservative default until checked.
     grade_source_reliability: B
     grade_item_credibility: "2"
+    # collection_cadence overrides the class's weekly: downloaded and imported
+    # in the same monthly sitting as legal entities (DR-0118 file import);
+    # founder ruling 2026-11-30 (DR-0120).
+    collection_cadence: monthly
     # All other policy fields inherited from UA-state-investigations class.
     # LANGUAGE: Ukrainian only. DR-0081 seeds no translations.
 
