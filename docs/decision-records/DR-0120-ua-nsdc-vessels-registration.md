@@ -17,7 +17,8 @@
 > the founder once the gate holds**; this record executes nothing. The
 > wording, reasons and consequences are the drafter's. **Verified in this
 > session:** `register.py --check` (23 candidates validate); step 0's gate
-> query (empty before a synthetic import, `success` after); in a throwaway
+> query, as revised (no row before a synthetic import, one after, none once
+> that run is marked failed while its attempt still reads `success`); in a throwaway
 > database built from current `main`'s DDL, registration of both
 > classes with `--only`, then `file_import.py --dry-run` and a real import of
 > a **synthetic** three-row file with the recorded 16-field vessels header (1
@@ -94,12 +95,17 @@ On the archive server, on current `main`, with `.venv` active, as the person
 `pipeline_agent` used for DR-0119, **after the gate in Decision 1 holds**.
 
 ```bash
-# 0. the gate: DR-0119's import is recorded as a success
-PAGER=cat psql -d uiw -c "SELECT a.outcome, count(*) FROM acquisition_attempt a
+# 0. the gate: a finished legal-entities import run, 1 acquired, 0 failed.
+#    The run is checked, not the attempt: the attempt is recorded 'success'
+#    before quarantine and preservation, so a later failure leaves it so.
+PAGER=cat psql -d uiw -c "SELECT r.id, r.ended_at, r.items_acquired, r.items_failed
+  FROM collector_run r
+  JOIN acquisition_attempt a ON a.collector_run_id = r.id
   JOIN source s ON s.id = a.source_id
   WHERE s.name = 'NSDC State Register of Sanctions — legal entities'
-    AND a.acquisition_route = 'file-import' GROUP BY 1;"
-#    expect at least one 'success'; otherwise stop here
+    AND a.acquisition_route = 'file-import'
+    AND r.ended_at IS NOT NULL AND r.items_acquired = 1 AND r.items_failed = 0;"
+#    expect at least one row; otherwise stop here
 
 # 1. register
 python3 sources/register.py --check
@@ -145,5 +151,28 @@ assertions. A header refusal is recorded here and stops the run.
 ## Open questions for the founder
 
 None.
+
+## Revision note, 2026-11-30 (DR-0102 Decision 7)
+
+Revised in place: approved and revised in the same session, never merged to
+`main`, and the founder ruled the change on 2026-11-30 (option A of three:
+revise in place; merge then supersede; close and redraft). Reason: an
+automated review of PR #207 found that step 0 checked the acquisition
+attempt, which `collector/pipeline.py` records as `success` before
+quarantine and preservation, so an import that failed afterwards would still
+have opened the gate. Step 0 now checks the collector run instead. Replaced
+text, in full:
+
+```
+# 0. the gate: DR-0119's import is recorded as a success
+PAGER=cat psql -d uiw -c "SELECT a.outcome, count(*) FROM acquisition_attempt a
+  JOIN source s ON s.id = a.source_id
+  WHERE s.name = 'NSDC State Register of Sanctions — legal entities'
+    AND a.acquisition_route = 'file-import' GROUP BY 1;"
+#    expect at least one 'success'; otherwise stop here
+```
+
+and, in the AI provenance block: "step 0's gate query (empty before a
+synthetic import, `success` after)".
 
 *Executed:* not executed.
