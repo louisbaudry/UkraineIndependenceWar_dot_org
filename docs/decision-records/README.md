@@ -183,6 +183,7 @@ follows.
 | [DR-0117](DR-0117-rights-review-record.md) | A rights review is one attributed, append-only record per source: a person, on a named written basis, marking the source's existing holdings in the same act (refines CDR-P3-45, candidate) | publication / rights | Approved — the mechanism only; no review has been recorded and CDR-P3-45 is not enacted | 2026-10-29 |
 | [DR-0118](DR-0118-nsdc-register-file-import.md) | Collecting a register export a person downloads by hand: route A, a file-import mode, each import a human act with the person as agent of record; the individuals class waits for DR-0072's successor before its first import (issue #46) | operations / preservation | Approved — the design only; nothing registered, imported or migrated | 2026-11-17 |
 | [DR-0119](DR-0119-ua-nsdc-legal-entities-registration.md) | Register `ua-nsdc-sanctions-legal-entities`, collected monthly by DR-0118's file import only; vessels and individuals not decided (issue #46) | operations / preservation | Approved — registration, schema reload and imports to be executed on the archive server by the founder, not by this record | 2026-11-29 |
+| [DR-0120](DR-0120-ua-nsdc-vessels-registration.md) | Register `ua-nsdc-sanctions-vessels`, monthly in the same sitting as legal entities, by file import only; not executed until DR-0119's first import succeeds (refines DR-0119 Consequence 3; issue #46) | operations / preservation | Approved — registration and imports to be executed on the archive server by the founder once the gate holds | 2026-11-30 |
 
 ## Provenance of decisions
 
@@ -507,4 +508,8 @@ unmerged branch drafted a new one.
 
 DR-0119 was numbered at merge, from `DR-pending-ua-nsdc-legal-entities-registration`,
 on 2026-11-29. DR-0118 was then the highest record on `origin/main`, and no
+unmerged branch drafted a new one.
+
+DR-0120 was numbered at merge, from `DR-pending-ua-nsdc-vessels-registration`,
+on 2026-11-30. DR-0119 was then the highest record on `origin/main`, and no
 unmerged branch drafted a new one.

@@ -68,7 +68,9 @@ tested against a real database and real storage. But:
   file import (DR-0118): a person downloads each export and imports it. The
   founder approved registering legal entities, monthly, on 2026-11-29
   ([DR-0119](docs/decision-records/DR-0119-ua-nsdc-legal-entities-registration.md));
-  it is executed on the archive server, not by that record
+  it is executed on the archive server, not by that record. Vessels followed
+  on 2026-11-30 ([DR-0120](docs/decision-records/DR-0120-ua-nsdc-vessels-registration.md)),
+  to be executed only once the first legal-entities import has succeeded
   ([#46](https://github.com/louisbaudry/UkraineIndependenceWar_dot_org/issues/46),
   [`docs/sources/verification-ua-nsdc-sanctions.md`](docs/sources/verification-ua-nsdc-sanctions.md)).
   Registering is the act that authorises collection (OPS-001).
