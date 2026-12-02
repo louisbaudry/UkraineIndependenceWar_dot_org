@@ -247,16 +247,20 @@ a record disagree, the record wins and this section is wrong.
 | 1 | Drift check, then the full schema reload | DR-0119 step 1, `schema-reload.md` | yes, by the runbook |
 | 2 | Register legal entities | DR-0119 steps 2-3 | yes, one source row |
 | 3 | Download, then import legal entities | DR-0119 steps 4-6 | yes, one capture |
-| 4 | The gate, register vessels, download, import | DR-0120 steps 0-4 | yes, only if the gate holds |
+| 4 | The gate, then register, download and import vessels | DR-0120 steps 0-4 | yes, only if the gate holds |
 
 **Before going to the server**, on your own computer: open
 `https://drs.nsdc.gov.ua/`, pass the challenge, go to "Data integration" >
-"Loading subjects", and download the legal-entities **and** vessels CSVs in the
-same visit. For each, note the download time with its time zone and the count
-the register shows. Copy both files to the server (your usual `scp` to the
-`uiw` alias; nothing about the server goes into the repository). The files are
-collected material: never in the repository, a card or a commit. Nothing from
-the browser session (cookies, `cf_clearance`) goes anywhere.
+"Loading subjects", and download the **legal-entities** CSV only. Note the
+download time with its time zone and the count the register shows. Copy the
+file to the server (your usual `scp` to the `uiw` alias; nothing about the
+server goes into the repository). **Do not download vessels yet:** that
+download is step 2 of DR-0120's *How to execute*, and DR-0120 Decision 1 holds
+every one of its steps until the legal-entities import has succeeded. Keep the
+browser tab open; once step 4's gate returns its row, download vessels the
+same way, note its time and count, and copy it over. The files are collected
+material: never in the repository, a card or a commit. Nothing from the
+browser session (cookies, `cf_clearance`) goes anywhere.
 
 **Step 1: expect three differences, and a full reload.** The last reload was
 2026-10-29 (`d1df75f`). One schema commit has landed since, `5705fe1` (the
@@ -287,7 +291,8 @@ refusal: DR-0120's gate exists for exactly that case.
 
 **Step 4** is DR-0120's *How to execute*, starting with its gate query (step
 0). It must return a row, a finished legal-entities run with 1 acquired and 0
-failed. No row means stop: vessels waits.
+failed. No row means stop: vessels waits, and is not downloaded. Only with the
+row: register vessels, then download it (see above), then import.
 
 ### What to bring back
 
@@ -301,7 +306,9 @@ loop on #46, note for each import (counts only, never rows):
 - DR-0120's gate query result (one row: run id, `ended_at`, 1, 0).
 
 After a successful first import of either, a session files the monthly card
-DR-0119 and DR-0120 describe (one card, both classes, same visit).
+DR-0119 and DR-0120 describe (one card, both classes, same visit; from the
+second month on, both downloads can be made together, since the gate is a
+first-sitting condition).
 
 ## After the sitting
 
