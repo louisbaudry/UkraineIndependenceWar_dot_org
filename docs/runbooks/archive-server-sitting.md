@@ -38,7 +38,8 @@ verify on the final schema. Steps 3 and 4 are read-only and can be done in eithe
 order, or on another day.
 
 **Not in this sitting**, because each needs its own decision or act: registering
-the `ua-nsdc-sanctions` candidates (#46, one source at a time), executing
+the `ua-nsdc-sanctions` candidates (#46, one source at a time; since decided by
+DR-0119 and DR-0120, see *Third sitting* below), executing
 DR-0114 or DR-0115, the monthly runs (#82), the retrospective WARC pull (#55,
 new acquisition), and any collection run.
 
@@ -232,6 +233,82 @@ of step 1 must be run, and the schema brought up to date, before the next
 collection run**; the collector reads the new column. That was done on
 2026-10-21 (`schema-reload.md`, "Second use"): the drift check found exactly
 those six differences and the reload brought the server current.
+
+## Third sitting (planned): the NSDC register, DR-0119 then DR-0120
+
+Prepared 2026-12-02 for issue #46. It adds nothing to either record: it puts
+their steps in one order, says what to expect at each, and where to stop. The
+records' own *How to execute* sections are the authority; if this section and
+a record disagree, the record wins and this section is wrong.
+
+| # | Step | From | Writes? |
+|---|---|---|---|
+| 0 | Preconditions, as in step 0 above | — | no |
+| 1 | Drift check, then the full schema reload | DR-0119 step 1, `schema-reload.md` | yes, by the runbook |
+| 2 | Register legal entities | DR-0119 steps 2-3 | yes, one source row |
+| 3 | Download, then import legal entities | DR-0119 steps 4-6 | yes, one capture |
+| 4 | The gate, then register, download and import vessels | DR-0120 steps 0-4 | yes, only if the gate holds |
+
+**Before going to the server**, on your own computer: open
+`https://drs.nsdc.gov.ua/`, pass the challenge, go to "Data integration" >
+"Loading subjects", and download the **legal-entities** CSV only. Note the
+download time with its time zone and the count the register shows. Copy the
+file to the server (your usual `scp` to the `uiw` alias; nothing about the
+server goes into the repository). **Do not download vessels yet:** that
+download is step 2 of DR-0120's *How to execute*, and DR-0120 Decision 1 holds
+every one of its steps until the legal-entities import has succeeded. Keep the
+browser tab open; once step 4's gate returns its row, download vessels the
+same way, note its time and count, and copy it over. The files are collected
+material: never in the repository, a card or a commit. Nothing from the
+browser session (cookies, `cf_clearance`) goes anywhere.
+
+**Step 1: expect three differences, and a full reload.** The last reload was
+2026-10-29 (`d1df75f`). One schema commit has landed since, `5705fe1` (the
+`file-import` route, issue #196). Rehearsed on 2026-12-02 against a database
+built from `d1df75f`'s DDL, `check_drift.py` printed exactly:
+
+```
+3 difference(s) from schema/0*.sql
+  missing-in-live  constraint acquisition_attempt.file_imports_belong_to_a_run
+  missing-in-live  constraint acquisition_attempt.file_imports_carry_their_download_time
+  differs          constraint acquisition_attempt.acquisition_attempt_acquisition_route_check
+exit=1
+```
+
+A *changed* constraint is not covered by Path A, which is for missing ones
+only, and three hand edits would break its "two of them is a reload" rule. So
+this is **Path B**, the full procedure in [`schema-reload.md`](schema-reload.md)
+steps 3-8, as on the three earlier uses. If the server prints anything other
+than these three lines, something else has drifted: stop and say what it
+printed on #46 before reloading. Afterwards the check must exit 0.
+
+**Steps 2-3** are DR-0119's *How to execute*, steps 2 to 6. Run the import
+with `--dry-run` first. If the dry run refuses the header, the real export's
+delimiter or quoting differs from what `collector/export_checks.py` assumes:
+nothing is written, **stop the sitting there**, and bring the refusal message
+(counts and field names only) back to a session. Do not try vessels after a
+refusal: DR-0120's gate exists for exactly that case.
+
+**Step 4** is DR-0120's *How to execute*, starting with its gate query (step
+0). It must return a row, a finished legal-entities run with 1 acquired and 0
+failed. No row means stop: vessels waits, and is not downloaded. Only with the
+row: register vessels, then download it (see above), then import.
+
+### What to bring back
+
+So a session can record it in each record's *Executed* section and close the
+loop on #46, note for each import (counts only, never rows):
+
+- the drift check's first output and the reload's row-count comparison;
+- the `register.py --commit` line for each source;
+- each dry run's `records N of M stated` and `checks` lines, and each real
+  run's `acquired / failed` line and run id;
+- DR-0120's gate query result (one row: run id, `ended_at`, 1, 0).
+
+After a successful first import of either, a session files the monthly card
+DR-0119 and DR-0120 describe (one card, both classes, same visit; from the
+second month on, both downloads can be made together, since the gate is a
+first-sitting condition).
 
 ## After the sitting
 
